@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Holographic Cyber-Bird</title>
+    <style>
+        :root {
+            /* Antigravity Aesthetics - Neon Colors */
+            --neon-blue: rgba(0, 255, 255, 0.3);
+            --neon-blue-border: #00ffff;
+            --neon-pink: rgba(255, 0, 255, 0.6);
+            --glow-core: #ffffff;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: #050510;
+            /* Background space gradient */
+            background: radial-gradient(circle at center, #0a1128 0%, #000000 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            perspective: 800px;
+        }
+
+        /* Ambient glowing grid background to enhance depth and glass effect */
+        .ambient-grid {
+            position: absolute;
+            width: 300vw;
+            height: 300vh;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: rotateX(70deg) translateZ(-300px);
+            animation: gridMove 15s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 60px; }
+        }
+
+        /* Cinematic Dust Particles */
+        .dust-particles {
+            position: absolute;
+            width: 3px; height: 3px;
+            background: #0ff;
+            box-shadow: 
+                200px 500px #f0f, -300px 200px #0ff, 400px -100px #fff,
+                -500px -300px #f0f, 600px 100px #0ff, -200px -600px #f0f,
+                350px 400px #fff, -450px 100px #0ff, 150px -500px #f0f,
+                -100px 800px #fff, 700px -200px #f0f, -600px 500px #0ff;
+            border-radius: 50%;
+            animation: float-dust 25s linear infinite;
+            transform: translateZ(-200px);
+            opacity: 0.6;
+            filter: blur(1px);
+        }
+
+        @keyframes float-dust {
+            0% { transform: translateZ(-200px) translateY(100vh) rotate(0deg); }
+            100% { transform: translateZ(-200px) translateY(-100vh) rotate(360deg); }
+        }
+
+        .scene {
+            position: relative;
+            transform-style: preserve-3d;
+            /* To allow JS parallax rotation smoothly if desired */
+            transition: transform 0.1s ease-out;
+        }
+
+        /* Drift Motion - Figure-eight pattern */
+        .bird-container {
+            transform-style: preserve-3d;
+            animation: drift 8s infinite cubic-bezier(0.45, 0.05, 0.55, 0.95);
+        }
+
+        .bird {
+            position: relative;
+            transform-style: preserve-3d;
+            /* Majestic camera angle */
+            transform: rotateX(50deg) rotateZ(-30deg) rotateY(10deg) translateX(0) translateY(0) translateZ(0) scale(1);
+            /* Smooth transition for flying away and returning */
+            transition: transform 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        /* Glassmorphism base for body parts */
+        .part {
+            position: absolute;
+            background: var(--neon-blue);
+            border: 2px solid var(--neon-blue-border);
+            box-shadow: 
+                0 0 15px rgba(0, 255, 255, 0.5),
+                inset 0 0 20px rgba(0, 255, 255, 0.4);
+            /* Glass-like look */
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+        }
+
+        /* Center the components around (0,0) conceptually */
+        .body {
+            width: 80px;
+            height: 180px;
+            top: -90px;
+            left: -40px;
+            clip-path: polygon(50% 0%, 100% 70%, 50% 100%, 0% 70%);
+            transform: translateZ(0);
+            /* Cinematic Assembly */
+            animation: assemble-body 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+        }
+
+        /* Detached Tail */
+        .tail {
+            width: 60px;
+            height: 80px;
+            top: 95px;
+            left: -30px;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            transform-origin: 50% 0%;
+            /* Assembly chained with wag */
+            animation: 
+                assemble-tail 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both,
+                tail-wag 3s infinite alternate ease-in-out 1.5s;
+        }
+
+        /* Wings setup */
+        .wing {
+            width: 140px;
+            height: 80px;
+            top: -20px;
+        }
+
+        .left-wing {
+            left: -140px;
+            clip-path: polygon(100% 10%, 0 40%, 100% 90%);
+            transform-origin: 100% 50%;
+            /* Chained assembly & high-frequency vibrate */
+            animation: 
+                assemble-wing-left 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both,
+                flap-left 0.1s infinite alternate ease-in-out 1.5s;
+        }
+
+        .right-wing {
+            left: 0;
+            clip-path: polygon(0 10%, 100% 40%, 0 90%);
+            transform-origin: 0% 50%;
+            animation: 
+                assemble-wing-right 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both,
+                flap-right 0.1s infinite alternate ease-in-out 1.5s;
+        }
+
+        /* Central Glowing Energy Core */
+        .core {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            top: -12px;
+            left: -12px;
+            background: var(--glow-core);
+            border-radius: 50%;
+            /* Ignite chained with pulse */
+            animation: 
+                ignite-core 2s ease-out both,
+                pulse-core 2s infinite alternate ease-in-out 2s;
+        }
+
+        /* Animations */
+
+        /* Figure-Eight Drift (Looping path on X and Y, with slight rotation on Z) */
+        @keyframes drift {
+            0%   { transform: translate(0px, 0px) rotateZ(0deg); }
+            12.5%{ transform: translate(60px, -30px) rotateZ(4deg); }
+            25%  { transform: translate(120px, 0px) rotateZ(8deg); }
+            37.5%{ transform: translate(60px, 30px) rotateZ(4deg); }
+            50%  { transform: translate(0px, 0px) rotateZ(0deg); }
+            62.5%{ transform: translate(-60px, -30px) rotateZ(-4deg); }
+            75%  { transform: translate(-120px, 0px) rotateZ(-8deg); }
+            87.5%{ transform: translate(-60px, 30px) rotateZ(-4deg); }
+            100% { transform: translate(0px, 0px) rotateZ(0deg); }
+        }
+
+        /* Floating, slightly detached quick flap for left wing (5 to 15 degrees) */
+        @keyframes flap-left {
+            /* translateX(-45px) keeps it spaced 5px horizontally from the body (which ends at -40px) */
+            0%   { transform: translateZ(5px) translateX(-45px) rotateY(-15deg); }
+            100% { transform: translateZ(5px) translateX(-45px) rotateY(-5deg); }
+        }
+
+        /* Floating, slightly detached quick flap for right wing */
+        @keyframes flap-right {
+            /* translateX(45px) spaces it 5px to the right of the body */
+            0%   { transform: translateZ(5px) translateX(45px) rotateY(15deg); }
+            100% { transform: translateZ(5px) translateX(45px) rotateY(5deg); }
+        }
+
+        /* Subtle tail movement */
+        @keyframes tail-wag {
+            0%   { transform: translateZ(-5px) translateY(5px) rotateX(-15deg); }
+            100% { transform: translateZ(-5px) translateY(0px) rotateX(-5deg); }
+        }
+
+        /* Glowing core expanding and contracting */
+        @keyframes pulse-core {
+            0% {
+                transform: translateZ(10px) scale(0.8);
+                box-shadow: 0 0 15px 5px #00ffff, 0 0 30px 10px rgba(255, 0, 255, 0.4);
+            }
+            100% {
+                transform: translateZ(25px) scale(1.2);
+                box-shadow: 0 0 25px 15px #00ffff, 0 0 50px 25px rgba(255, 0, 255, 0.7);
+            }
+        }
+
+        /* --- Cinematic Entry Animations --- */
+        @keyframes assemble-body {
+            0% { transform: translateY(-300px) rotateX(90deg) scale(0); opacity: 0; }
+            100% { transform: translateZ(0) rotateX(0deg) scale(1); opacity: 1; }
+        }
+
+        @keyframes assemble-wing-left {
+            0% { transform: translateZ(200px) translateX(-500px) rotateY(-90deg) scale(0); opacity: 0; }
+            100% { transform: translateZ(5px) translateX(-45px) rotateY(-15deg) scale(1); opacity: 1; }
+        }
+
+        @keyframes assemble-wing-right {
+            0% { transform: translateZ(200px) translateX(500px) rotateY(90deg) scale(0); opacity: 0; }
+            100% { transform: translateZ(5px) translateX(45px) rotateY(15deg) scale(1); opacity: 1; }
+        }
+
+        @keyframes assemble-tail {
+            0% { transform: translateZ(-200px) translateY(300px) rotateX(-90deg) scale(0); opacity: 0; }
+            100% { transform: translateZ(-5px) translateY(5px) rotateX(-15deg) scale(1); opacity: 1; }
+        }
+        
+        @keyframes ignite-core {
+            0% { transform: translateZ(-50px) scale(0); opacity: 0; box-shadow: 0 0 0px #fff; }
+            50% { transform: translateZ(25px) scale(2); opacity: 1; box-shadow: 0 0 100px 50px #fff, 0 0 200px 100px #0ff; }
+            100% { transform: translateZ(10px) scale(0.8); opacity: 1; box-shadow: 0 0 15px 5px #00ffff, 0 0 30px 10px rgba(255, 0, 255, 0.4); }
+        }
+
+        /* --- Interactivity CSS --- */
+        
+        /* 1. Single Tap: Big Flaps */
+        @keyframes big-flap-left {
+            0%   { transform: translateZ(5px) translateX(-45px) rotateY(-10deg); }
+            100% { transform: translateZ(5px) translateX(-45px) rotateY(-80deg); }
+        }
+
+        @keyframes big-flap-right {
+            0%   { transform: translateZ(5px) translateX(45px) rotateY(10deg); }
+            100% { transform: translateZ(5px) translateX(45px) rotateY(80deg); }
+        }
+
+        .big-flapping .left-wing {
+            animation: big-flap-left 0.15s 4 alternate ease-in-out !important;
+        }
+
+        .big-flapping .right-wing {
+            animation: big-flap-right 0.15s 4 alternate ease-in-out !important;
+        }
+
+        /* 2. Double Tap: Fly Away / Return */
+        .flying-away .bird {
+            /* Fly up and deep into the background */
+            transform: rotateX(20deg) rotateZ(-60deg) rotateY(0deg) translateX(-1500px) translateY(-800px) translateZ(1500px) scale(0.1) !important;
+        }
+
+        /* Make wings flutter extremely fast when rocketing away */
+        .flying-away .left-wing {
+            animation: flap-left 0.04s infinite alternate ease-in-out !important;
+        }
+        
+        .flying-away .right-wing {
+            animation: flap-right 0.04s infinite alternate ease-in-out !important;
+        }
+        
+        body {
+            /* Suggest interactivity */
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-grid"></div>
+    <div class="dust-particles"></div>
+    <div class="scene">
+        <div class="bird-container">
+            <div class="bird">
+                <div class="part tail"></div>
+                <div class="part wing left-wing"></div>
+                <div class="part wing right-wing"></div>
+                <div class="part body"></div>
+                <!-- Core placed last so it stays on top visually if Z-index isn't fully preserved in some browsers, but preserve-3d handles it -->
+                <div class="core"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactivity Script -->
+    <script>
+        const birdContainer = document.querySelector('.bird-container');
+        const scene = document.querySelector('.scene');
+        let clickTimer = null;
+
+        // Cinematic Parallax Mouse Tracking
+        document.addEventListener('mousemove', (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 40;
+            const y = (window.innerHeight / 2 - e.pageY) / 40;
+            scene.style.transform = `rotateY(${x}deg) rotateX(${y}deg)`;
+        });
+
+        document.body.addEventListener('click', (e) => {
+            // Wait slightly to see if it's a double click
+            if (clickTimer === null) {
+                clickTimer = setTimeout(() => {
+                    clickTimer = null;
+                    
+                    // Single tap: Flap twice (4 alternating cycles = 2 flaps)
+                    birdContainer.classList.remove('big-flapping');
+                    void birdContainer.offsetWidth; // Force reflow to allow immediate re-triggering
+                    birdContainer.classList.add('big-flapping');
+                    
+                    // Remove class after flaps finish (0.15s * 4 = 600ms)
+                    setTimeout(() => {
+                        birdContainer.classList.remove('big-flapping');
+                    }, 600);
+                    
+                }, 250); // 250ms is standard double-click threshold
+            }
+        });
+
+        document.body.addEventListener('dblclick', (e) => {
+            // Prevent the single click from firing
+            clearTimeout(clickTimer);
+            clickTimer = null;
+            
+            // Double tap: Toggle Fly away / Return
+            birdContainer.classList.toggle('flying-away');
+        });
+    </script>
+</body>
+</html>
